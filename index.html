@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የንግድ እና ክምችት መከታተያ ሲስተም | Merchandise &amp; Cash Flow Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              900: '#162A45',
+              800: '#1F497D',
+              700: '#244062',
+              600: '#2E5485',
+              100: '#E8EFF7',
+              50: '#F4F7FB'
+            }
+          },
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans Ethiopic"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Ethiopic', sans-serif;
+      background-color: #F4F7FB;
+      color: #1E293B;
+    }
+    .tab-active {
+      background-color: #1F497D;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(31, 73, 125, 0.25);
+    }
+    .tab-inactive {
+      background-color: #FFFFFF;
+      color: #244062;
+    }
+    .tab-inactive:hover {
+      background-color: #E8EFF7;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E8EFF7;
+      border-radius: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 6px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Executive Header -->
+  <header class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-700 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 shrink-0">
+            <svg class="w-6 h-6 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">የንግድ እና ክምችት መከታተያ ሲስተም</h1>
+            <p class="text-xs sm:text-sm text-blue-200">Merchandise, Inventory &amp; Cash Flow Tracker (ETB)</p>
+          </div>
+        </div>
+
+        <!-- Active User Badge, Storage Status & Data Management Actions -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <div id="activeUserBadge" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-white/15 border border-white/25 text-xs">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-400/20 text-emerald-200 font-mono font-bold" id="activeUserIdLabel"></span>
+            <span class="font-semibold text-white" id="activeUsernameLabel"></span>
+            <button type="button" onclick="window.appActions.signOutUser()" class="ml-1 px-2 py-0.5 rounded-md bg-white/15 hover:bg-rose-600 text-white font-semibold transition">
+              ውጣ (Sign Out)
+            </button>
+          </div>
+
+          <div id="storageStatusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-medium">
+            <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="statusText">ማከማቻ ዝግጁ ነው (Storage Ready)</span>
+          </div>
+
+          <button type="button" onclick="window.appActions.exportCSV()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>CSV አውርድ</span>
+          </button>
+
+          <button type="button" onclick="window.appActions.exportJSON()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-semibold border border-white/25 transition">
+            JSON Backup
+          </button>
+
+          <label class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-semibold border border-white/25 transition cursor-pointer">
+            <span>Restore</span>
+            <input type="file" id="jsonRestoreInput" accept="application/json,.json" onchange="window.appActions.importJSON(event)" class="hidden" />
+          </label>
+
+          <button type="button" onclick="window.appActions.resetAllStorage()" class="px-3 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 active:scale-95 text-white text-xs font-semibold transition">
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Firestore Notice Banner (Shown only if cloud sync is blocked by rules or network) -->
+  <div id="permissionBanner" class="hidden bg-amber-50 border-b border-amber-300 text-amber-900 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex items-start gap-2.5">
+        <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+        </svg>
+        <div>
+          <p class="font-bold">የክላውድ ማመሳሰል ማስታወሻ (Cloud Sync Notice):</p>
+          <p id="permissionBannerMsg" class="mt-0.5 text-amber-800">
+            የ Firebase Firestore ፈቃድ ወይም የኢንተርኔት ግንኙነት በመጠበቅ ላይ ነው። ሁሉም መረጃዎችዎ በአካባቢ ማከማቻ (localStorage + window.name) በተሟላ ሁኔታ እየተቀመጡ ነው።
+          </p>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('permissionBanner').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-amber-200 hover:bg-amber-300 font-semibold text-xs shrink-0 self-end sm:self-center">
+        ዝጋ (Dismiss)
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+      <h3 id="confirmTitle" class="text-lg font-bold text-navy-900">እርግጠኛ ነዎት? (Confirm Action)</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 mt-2">ይህንን እርምጃ መቀጠል ይፈልጋሉ?</p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+          ተመለስ (Cancel)
+        </button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow transition">
+          አረጋግጥ (Confirm)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-User Authentication Gate (Username + Password + Unique User ID) -->
+  <section id="authGateContainer" class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-10">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200/90 overflow-hidden">
+      <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-700 text-white px-6 py-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold tracking-tight">የተጠቃሚ መግቢያ (User Account)</h2>
+            <p class="text-xs text-blue-200 mt-0.5">ለእያንዳንዱ ተጠቃሚ የራሱ ልዩ መታወቂያ (Unique ID) እና የተለየ የንግድ መረጃ</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-semibold">Per-User ID</span>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-2 bg-navy-900/50 p-1 rounded-xl border border-white/15">
+          <button id="authModeLoginBtn" type="button" onclick="window.appActions.setAuthMode('login')" class="py-2 px-3 rounded-lg bg-white text-navy-900 text-xs font-bold shadow-xs transition">
+            ግባ (Sign In)
+          </button>
+          <button id="authModeRegisterBtn" type="button" onclick="window.appActions.setAuthMode('register')" class="py-2 px-3 rounded-lg text-blue-100 hover:bg-white/10 text-xs font-bold transition">
+            አዲስ አካውንት (Create ID)
+          </button>
+        </div>
+      </div>
+
+      <form id="authForm" onsubmit="window.appActions.handleAuthSubmit(event)" class="p-6 space-y-4">
+        <div id="authErrorBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-3.5 py-2.5 text-xs font-semibold"></div>
+
+        <div>
+          <label for="authUsername" class="block text-xs font-semibold text-slate-700 mb-1">የተጠቃሚ ስም (Username)</label>
+          <input type="text" id="authUsername" name="username" autocomplete="username" placeholder="የንግድ ወይም የተጠቃሚ ስም ያስገቡ" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800" />
+        </div>
+
+        <div>
+          <label for="authPassword" class="block text-xs font-semibold text-slate-700 mb-1">የይለፍ ቃል (Password)</label>
+          <input type="password" id="authPassword" name="password" autocomplete="current-password" placeholder="ቢያንስ 4 ቁምፊዎች (min 4 characters)" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800" />
+        </div>
+
+        <div id="authConfirmPasswordGroup" class="hidden">
+          <label for="authConfirmPassword" class="block text-xs font-semibold text-slate-700 mb-1">የይለፍ ቃል ያረጋግጡ (Confirm Password)</label>
+          <input type="password" id="authConfirmPassword" name="confirmPassword" autocomplete="new-password" placeholder="የይለፍ ቃል እንደገና ያስገቡ" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800" />
+        </div>
+
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-98 text-white font-bold text-sm shadow transition">
+          ግባ (Sign In)
+        </button>
+
+        <p id="authHelperText" class="text-[11px] text-slate-500 leading-relaxed pt-1">
+          የተጠቃሚ ስም እና የይለፍ ቃል በማስገባት ወደ የንግድ መከታተያ ሲስተም ይግቡ፤ ወይም "አዲስ አካውንት (Create ID)" በመምረጥ አዲስ የ USR- መታወቂያ ይፍጠሩ።
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Authenticated Main Workspace -->
+  <main id="mainAppContainer" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 4-Module Navigation Tabs -->
+    <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3" aria-label="Modules">
+      <button id="tab-summary" type="button" onclick="window.appActions.switchTab('summary')" class="tab-active rounded-2xl p-3.5 text-left transition border border-slate-200/80 flex items-center gap-3">
+        <div id="tab-badge-summary" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0 font-bold text-sm">1</div>
+        <div>
+          <div class="font-bold text-xs sm:text-sm leading-snug">ወርሃዊ ማጠቃለያ</div>
+          <div class="text-[11px] opacity-80">Monthly Summary &amp; KPIs</div>
+        </div>
+      </button>
+
+      <button id="tab-sales" type="button" onclick="window.appActions.switchTab('sales')" class="tab-inactive rounded-2xl p-3.5 text-left transition border border-slate-200/80 flex items-center gap-3">
+        <div id="tab-badge-sales" class="w-9 h-9 rounded-xl bg-navy-100 text-navy-800 flex items-center justify-center shrink-0 font-bold text-sm">2</div>
+        <div>
+          <div class="font-bold text-xs sm:text-sm leading-snug">ዕለታዊ ሽያጭ</div>
+          <div class="text-[11px] opacity-75">Daily Sales &amp; Margins</div>
+        </div>
+      </button>
+
+      <button id="tab-inventory" type="button" onclick="window.appActions.switchTab('inventory')" class="tab-inactive rounded-2xl p-3.5 text-left transition border border-slate-200/80 flex items-center gap-3">
+        <div id="tab-badge-inventory" class="w-9 h-9 rounded-xl bg-navy-100 text-navy-800 flex items-center justify-center shrink-0 font-bold text-sm">3</div>
+        <div>
+          <div class="font-bold text-xs sm:text-sm leading-snug">የዕቃ ክምችት</div>
+          <div class="text-[11px] opacity-75">Inventory &amp; Stock Control</div>
+        </div>
+      </button>
+
+      <button id="tab-cashflow" type="button" onclick="window.appActions.switchTab('cashflow')" class="tab-inactive rounded-2xl p-3.5 text-left transition border border-slate-200/80 flex items-center gap-3">
+        <div id="tab-badge-cashflow" class="w-9 h-9 rounded-xl bg-navy-100 text-navy-800 flex items-center justify-center shrink-0 font-bold text-sm">4</div>
+        <div>
+          <div class="font-bold text-xs sm:text-sm leading-snug">የጥሬ ገንዘብ ፍሰት</div>
+          <div class="text-[11px] opacity-75">Daily Cash Flow Ledger</div>
+        </div>
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 1: MONTHLY SUMMARY & PROFIT MARGINS                          -->
+    <!-- =================================================================== -->
+    <section id="panel-summary" class="space-y-6">
+      <!-- Executive KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">ጠቅላላ ሽያጭ (Total Revenue)</span>
+            <span class="p-2 rounded-xl bg-blue-50 text-navy-800">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiTotalRevenue" class="mt-3 text-2xl font-extrabold text-navy-900">0.00 ETB</div>
+          <div class="mt-1 text-xs text-slate-500">የዕቃ ወጪ (COGS): <span id="kpiTotalCogs" class="font-semibold text-slate-700">0.00 ETB</span></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">ጠቅላላ ትርፍ (Gross Profit)</span>
+            <span class="p-2 rounded-xl bg-emerald-50 text-emerald-700">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiGrossProfit" class="mt-3 text-2xl font-extrabold text-emerald-700">0.00 ETB</div>
+          <div class="mt-1 flex items-center gap-2 text-xs">
+            <span id="kpiGrossMargin" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">0.0% Margin</span>
+            <span class="text-slate-500">Net: <strong id="kpiNetMargin" class="text-slate-700">0.0%</strong></span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">ያለው ጥሬ ገንዘብ (Ending Cash)</span>
+            <span class="p-2 rounded-xl bg-indigo-50 text-indigo-700">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiEndingCash" class="mt-3 text-2xl font-extrabold text-navy-900">50,000.00 ETB</div>
+          <div class="mt-1 text-xs text-slate-500">መነሻ (Opening): <span id="kpiOpeningCashDisplay" class="font-semibold text-slate-700">50,000.00 ETB</span></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">የክምችት ዋጋ (Stock Value)</span>
+            <span class="p-2 rounded-xl bg-amber-50 text-amber-700">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiStockValue" class="mt-3 text-2xl font-extrabold text-amber-700">0.00 ETB</div>
+          <div class="mt-1 text-xs text-slate-500">ዝቅተኛ ክምችት (Low Stock): <span id="kpiLowStockCount" class="font-bold text-rose-600">0</span> ዕቃዎች</div>
+        </div>
+      </div>
+
+      <!-- Opening Balance Configuration & Visual Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-bold text-navy-900">የመነሻ ካፒታል ማስተካከያ (Opening Balance)</h2>
+            <p class="text-xs text-slate-500 mt-1">የንግድዎን የመነሻ ጥሬ ገንዘብ መጠን እዚህ ያስተካክሉ፤ ሁሉም ቀሪ ሂሳቦች በራስ-ሰር ይዘምናሉ።</p>
+            <div class="mt-4">
+              <label for="openingCashInput" class="block text-xs font-semibold text-slate-700 mb-1.5">የመነሻ ጥሬ ገንዘብ (Beginning Cash - ETB)</label>
+              <div class="flex gap-2">
+                <input type="number" id="openingCashInput" step="0.01" value="50000" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800" />
+                <button type="button" onclick="window.appActions.saveOpeningCash()" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold transition shrink-0">
+                  አስቀምጥ (Save)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-100 space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-500">ጠቅላላ የገባ ገንዘብ (Total Cash Inflows):</span>
+              <span id="summaryTotalInflow" class="font-bold text-emerald-700">0.00 ETB</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">ጠቅላላ የወጣ ገንዘብ (Total Cash Outflows):</span>
+              <span id="summaryTotalOutflow" class="font-bold text-rose-700">0.00 ETB</span>
+            </div>
+            <div class="flex justify-between pt-1 border-t border-slate-100">
+              <span class="font-semibold text-slate-700">የተጣራ የገንዘብ ፍሰት (Net Cash Flow):</span>
+              <span id="summaryNetCashFlow" class="font-extrabold text-navy-900">0.00 ETB</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-navy-900">ወርሃዊ የገቢ እና ወጪ ንጽጽር (Monthly Inflows vs. Outflows)</h2>
+              <p class="text-xs text-slate-500">በየወሩ የገባ እና የወጣ ጥሬ ገንዘብ ግራፍ (2026)</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-semibold">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> ገቢ (Inflow)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></span> ወጪ (Outflow)</span>
+            </div>
+          </div>
+          <div id="monthlyChartContainer" class="h-52 flex items-end justify-between gap-3 pt-6 pb-2 px-2 border-b border-slate-200"></div>
+        </div>
+      </div>
+
+      <!-- 6-Month Cash Flow & Margin Statement -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+        <div class="bg-navy-800 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">ወርሃዊ የገንዘብ ፍሰት እና ትርፍ ምጣኔ ሪፖርት (Monthly Cash Flow &amp; Margin Statement)</h2>
+            <p class="text-xs text-blue-200">ከዕለታዊ ሽያጭ፣ ክምችት እና የጥሬ ገንዘብ መዝገብ በራስ-ሰር የተሰላ</p>
+          </div>
+          <span class="text-xs bg-white/15 px-3 py-1 rounded-full font-medium self-start sm:self-center">Auto-Calculated Live</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-navy-50 text-navy-900 border-b border-slate-200 font-bold">
+                <th class="py-3 px-4 min-w-[230px]">ዝርዝር መግለጫ (Line Item)</th>
+                <th class="py-3 px-3 text-right min-w-[115px]">Jan 2026</th>
+                <th class="py-3 px-3 text-right min-w-[115px]">Feb 2026</th>
+                <th class="py-3 px-3 text-right min-w-[115px]">Mar 2026</th>
+                <th class="py-3 px-3 text-right min-w-[115px]">Apr 2026</th>
+                <th class="py-3 px-3 text-right min-w-[115px]">May 2026</th>
+                <th class="py-3 px-3 text-right min-w-[115px]">Jun 2026</th>
+                <th class="py-3 px-4 text-right min-w-[130px] bg-navy-100">ጠቅላላ (Total)</th>
+              </tr>
+            </thead>
+            <tbody id="monthlySummaryTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 2: DAILY SALES & PROFIT MARGIN LOG                           -->
+    <!-- =================================================================== -->
+    <section id="panel-sales" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200/80">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-navy-900">አዲስ ሽያጭ መመዝገቢያ (Record Daily Sale)</h2>
+            <p class="text-xs text-slate-500">ሽያጭ ሲመዘግቡ ክምችት በራስ-ሰር ይቀንሳል፤ የጥሬ ገንዘብ / ቴሌብር / ባንክ ሽያጭ ወደ Cash Flow Ledger ይገባል።</p>
+          </div>
+          <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">Auto-Deducts Stock</span>
+        </div>
+
+        <form id="salesForm" onsubmit="window.appActions.handleAddSale(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+          <div>
+            <label for="saleDate" class="block text-xs font-semibold text-slate-700 mb-1">ቀን (Date)</label>
+            <input type="date" id="saleDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="saleItemName" class="block text-xs font-semibold text-slate-700 mb-1">የዕቃው ስም (Item Name)</label>
+            <input type="text" id="saleItemName" list="inventoryItemsDatalist" oninput="window.appActions.onSaleItemSelect(this.value)" placeholder="ዕቃ ይምረጡ ወይም ይጻፉ" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+            <datalist id="inventoryItemsDatalist"></datalist>
+          </div>
+
+          <div>
+            <label for="salePaymentType" class="block text-xs font-semibold text-slate-700 mb-1">የክፍያ ዓይነት (Payment)</label>
+            <select id="salePaymentType" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-800">
+              <option value="Cash">Cash (ጥሬ ገንዘብ)</option>
+              <option value="Telebirr">Telebirr (ቴሌብር)</option>
+              <option value="Bank Transfer">Bank Transfer (ባንክ)</option>
+              <option value="Credit">Credit (በዱቤ)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="saleQty" class="block text-xs font-semibold text-slate-700 mb-1">ብዛት (Qty Sold)</label>
+            <input type="number" id="saleQty" min="1" step="1" value="1" oninput="window.appActions.updateSalePreview()" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div>
+            <label for="saleUnitPrice" class="block text-xs font-semibold text-slate-700 mb-1">የመሸጫ ዋጋ (Sell Price)</label>
+            <input type="number" id="saleUnitPrice" min="0" step="0.01" placeholder="0.00" oninput="window.appActions.updateSalePreview()" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div>
+            <label for="saleUnitCost" class="block text-xs font-semibold text-slate-700 mb-1">የመግዣ ዋጋ (Unit Cost)</label>
+            <input type="number" id="saleUnitCost" min="0" step="0.01" placeholder="0.00" oninput="window.appActions.updateSalePreview()" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-between bg-navy-50 rounded-xl px-4 py-2.5 border border-navy-100 text-xs">
+            <div>
+              <span class="text-slate-500">ጠቅላላ ሽያጭ:</span>
+              <strong id="previewSaleTotal" class="text-navy-900 text-sm ml-1">0.00 ETB</strong>
+            </div>
+            <div>
+              <span class="text-slate-500">የተጣራ ትርፍ:</span>
+              <strong id="previewSaleProfit" class="text-emerald-700 text-sm ml-1">0.00 ETB (0.0%)</strong>
+            </div>
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-2 flex items-end">
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-98 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span>ሽያጭ መዝግብ (Save Sale)</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+        <div class="bg-navy-800 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold">የዕለታዊ ሽያጭ መዝገብ (Daily Sales &amp; Profit Margin Log)</h3>
+            <p class="text-xs text-blue-200">ጠቅላላ የሽያጭ ብዛት: <span id="salesCountBadge" class="font-bold text-white">0</span></p>
+          </div>
+          <input type="text" id="salesSearchInput" oninput="window.appActions.renderAll()" placeholder="በዕቃ ስም ወይም ክፍያ ፈልግ..." class="px-3.5 py-1.5 rounded-xl bg-white/15 border border-white/25 text-white placeholder-blue-200 text-xs focus:outline-none focus:bg-white/25 w-full sm:w-64" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-navy-50 text-navy-900 border-b border-slate-200 font-bold">
+                <th class="py-3 px-4">ቀን (Date)</th>
+                <th class="py-3 px-4">የዕቃው ስም (Item)</th>
+                <th class="py-3 px-3">ክፍያ (Payment)</th>
+                <th class="py-3 px-3 text-right">ብዛት (Qty)</th>
+                <th class="py-3 px-3 text-right">የመሸጫ ዋጋ</th>
+                <th class="py-3 px-3 text-right">ጠቅላላ ሽያጭ</th>
+                <th class="py-3 px-3 text-right">የዕቃ ወጪ (COGS)</th>
+                <th class="py-3 px-3 text-right">ትርፍ (Profit)</th>
+                <th class="py-3 px-3 text-right">Margin %</th>
+                <th class="py-3 px-3 text-center">ተግባር</th>
+              </tr>
+            </thead>
+            <tbody id="salesTbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="salesTfoot" class="bg-navy-50 font-bold text-navy-900 border-t-2 border-navy-800"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 3: INVENTORY & STOCK CONTROL LOG                             -->
+    <!-- =================================================================== -->
+    <section id="panel-inventory" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200/80">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-navy-900">አዲስ ዕቃ መመዝገቢያ / ክምችት መጨመሪያ (Add or Restock Item)</h2>
+            <p class="text-xs text-slate-500">ነባር ዕቃ ስም ወይም SKU ከጻፉ ተጨማሪ ብዛት (Added Stock) ላይ ይደመራል፤ አዲስ ከሆነ አዲስ ዕቃ ይመዘገባል።</p>
+          </div>
+          <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-semibold">Low Stock Alerts Active</span>
+        </div>
+
+        <form id="inventoryForm" onsubmit="window.appActions.handleAddInventory(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label for="invSku" class="block text-xs font-semibold text-slate-700 mb-1">ኮድ (SKU Code)</label>
+            <input type="text" id="invSku" placeholder="SKU-001" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div>
+            <label for="invName" class="block text-xs font-semibold text-slate-700 mb-1">የዕቃው ስም (Item Name)</label>
+            <input type="text" id="invName" placeholder="የዕቃውን ስም ያስገቡ" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div>
+            <label for="invStartStock" class="block text-xs font-semibold text-slate-700 mb-1">የመነሻ ክምችት (Starting Stock)</label>
+            <input type="number" id="invStartStock" min="0" step="1" value="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div>
+            <label for="invAddedStock" class="block text-xs font-semibold text-slate-700 mb-1">አዲስ የገባ ብዛት (Added Stock)</label>
+            <input type="number" id="invAddedStock" min="0" step="1" value="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div>
+            <label for="invUnitCost" class="block text-xs font-semibold text-slate-700 mb-1">የአንዱ መግዣ ዋጋ (Unit Cost)</label>
+            <input type="number" id="invUnitCost" min="0" step="0.01" placeholder="0.00" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div>
+            <label for="invSellPrice" class="block text-xs font-semibold text-slate-700 mb-1">የመሸጫ ዋጋ (Selling Price)</label>
+            <input type="number" id="invSellPrice" min="0" step="0.01" placeholder="0.00" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div>
+            <label for="invReorderLevel" class="block text-xs font-semibold text-slate-700 mb-1">ዝቅተኛ ገደብ (Reorder Level)</label>
+            <input type="number" id="invReorderLevel" min="1" step="1" value="5" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div class="flex flex-col justify-between">
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer mt-1">
+              <input type="checkbox" id="invLogCashOutflow" checked class="rounded text-navy-800 focus:ring-navy-800" />
+              <span>የግዢ ወጪውን Cash Flow ላይ መዝግብ</span>
+            </label>
+            <button type="submit" class="w-full mt-2 py-2.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-98 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span>ክምችት አስቀምጥ (Save Stock)</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+        <div class="bg-navy-800 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold">የዕቃ ክምችት መቆጣጠሪያ ሰንጠረዥ (Inventory &amp; Stock Control Log)</h3>
+            <p class="text-xs text-blue-200">የተሸጠው ብዛት (Sold) ከ Daily Sales በራስ-ሰር ይቀነሳል</p>
+          </div>
+          <input type="text" id="inventorySearchInput" oninput="window.appActions.renderAll()" placeholder="በ SKU ወይም የዕቃ ስም ፈልግ..." class="px-3.5 py-1.5 rounded-xl bg-white/15 border border-white/25 text-white placeholder-blue-200 text-xs focus:outline-none focus:bg-white/25 w-full sm:w-64" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-navy-50 text-navy-900 border-b border-slate-200 font-bold">
+                <th class="py-3 px-4">SKU</th>
+                <th class="py-3 px-4">የዕቃው ስም (Item Name)</th>
+                <th class="py-3 px-3 text-right">መነሻ (Start)</th>
+                <th class="py-3 px-3 text-right">የገባ (Added)</th>
+                <th class="py-3 px-3 text-right">የተሸጠ (Sold)</th>
+                <th class="py-3 px-3 text-right">ቀሪ (Ending)</th>
+                <th class="py-3 px-3 text-right">የግዢ ዋጋ (Cost)</th>
+                <th class="py-3 px-3 text-right">የክምችት ዋጋ (Value)</th>
+                <th class="py-3 px-3 text-center">ሁኔታ (Status)</th>
+                <th class="py-3 px-3 text-center">ተግባር</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="inventoryTfoot" class="bg-navy-50 font-bold text-navy-900 border-t-2 border-navy-800"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 4: DAILY CASH FLOW LEDGER                                    -->
+    <!-- =================================================================== -->
+    <section id="panel-cashflow" class="hidden space-y-6">
+      <div id="accountBreakdownStrip" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200/80">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-navy-900">የጥሬ ገንዘብ ገቢ እና ወጪ መመዝገቢያ (Record Cash Transaction)</h2>
+            <p class="text-xs text-slate-500">ኪራይ፣ ደመወዝ፣ ግብር፣ የዱቤ ክፍያ ወይም ሌሎች ገቢና ወጪዎችን እዚህ ይመዝግቡ።</p>
+          </div>
+          <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-blue-50 text-navy-800 text-xs font-semibold">Running Balance Auto-Updated</span>
+        </div>
+
+        <form id="cashFlowForm" onsubmit="window.appActions.handleAddCashFlow(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+          <div>
+            <label for="cfDate" class="block text-xs font-semibold text-slate-700 mb-1">ቀን (Date)</label>
+            <input type="date" id="cfDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div>
+            <label for="cfType" class="block text-xs font-semibold text-slate-700 mb-1">ዓይነት (Type)</label>
+            <select id="cfType" onchange="window.appActions.onCfTypeChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-800">
+              <option value="Outflow">Outflow (ወጪ)</option>
+              <option value="Inflow">Inflow (ገቢ)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cfCategory" class="block text-xs font-semibold text-slate-700 mb-1">ምድብ (Category)</label>
+            <select id="cfCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-800">
+              <option value="Rent">Rent (የቤት/ሱቅ ኪራይ)</option>
+              <option value="Salaries">Salaries (ደመወዝ)</option>
+              <option value="Taxes">VAT / TOT / Taxes (ግብር)</option>
+              <option value="Utilities">Utilities (መብራት/ውሃ/ኢንተርኔት)</option>
+              <option value="Transport">Transport &amp; Logistics (ትራንስፖርት)</option>
+              <option value="Inventory Purchase">Inventory Purchase (የዕቃ ግዢ)</option>
+              <option value="Credit Collection">Credit Collection (የዱቤ ገቢ)</option>
+              <option value="Other Revenue">Other Revenue (ሌላ ገቢ)</option>
+              <option value="Misc">Misc Expense (ልዩ ልዩ ወጪ)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cfAccount" class="block text-xs font-semibold text-slate-700 mb-1">ሂሳብ (Account)</label>
+            <select id="cfAccount" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-800">
+              <option value="Cash">Cash (ጥሬ ገንዘብ)</option>
+              <option value="Telebirr">Telebirr (ቴሌብር)</option>
+              <option value="Bank">Bank (ባንክ)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cfAmount" class="block text-xs font-semibold text-slate-700 mb-1">መጠን (Amount - ETB)</label>
+            <input type="number" id="cfAmount" min="0.01" step="0.01" placeholder="0.00" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div>
+            <label for="cfDescription" class="block text-xs font-semibold text-slate-700 mb-1">መግለጫ (Description)</label>
+            <input type="text" id="cfDescription" placeholder="ዝርዝር ማስታወሻ..." required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-6 flex justify-end">
+            <button type="submit" class="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-98 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span>መዝግብ (Record Transaction)</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+        <div class="bg-navy-800 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold">ዕለታዊ የጥሬ ገንዘብ ፍሰት መዝገብ (Daily Cash Flow Ledger)</h3>
+            <p class="text-xs text-blue-200">መነሻ ቀሪ ሂሳብ (Opening Balance): <strong id="cfOpeningBanner" class="text-white">50,000.00 ETB</strong></p>
+          </div>
+          <input type="text" id="cfSearchInput" oninput="window.appActions.renderAll()" placeholder="በመግለጫ ወይም ምድብ ፈልግ..." class="px-3.5 py-1.5 rounded-xl bg-white/15 border border-white/25 text-white placeholder-blue-200 text-xs focus:outline-none focus:bg-white/25 w-full sm:w-64" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-navy-50 text-navy-900 border-b border-slate-200 font-bold">
+                <th class="py-3 px-4">ቀን (Date)</th>
+                <th class="py-3 px-4">መግለጫ (Description)</th>
+                <th class="py-3 px-3">ምድብ (Category)</th>
+                <th class="py-3 px-3">ሂሳብ (Account)</th>
+                <th class="py-3 px-3 text-right text-emerald-700">ገቢ (Inflow)</th>
+                <th class="py-3 px-3 text-right text-rose-700">ወጪ (Outflow)</th>
+                <th class="py-3 px-4 text-right">ቀሪ ሂሳብ (Balance)</th>
+                <th class="py-3 px-3 text-center">ተግባር</th>
+              </tr>
+            </thead>
+            <tbody id="cashFlowTbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="cashFlowTfoot" class="bg-navy-50 font-bold text-navy-900 border-t-2 border-navy-800"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-8 text-center text-xs text-slate-500">
+    የንግድ እና ክምችት መከታተያ ሲስተም (Merchandise, Inventory &amp; Cash Flow Tracker) &bull; Per-User Accounts &amp; Persistent Storage (ETB)
+  </footer>
+
+  <!-- Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const STORAGE_KEY_PREFIX = 'FIKR_MERCHANDISE_CASHFLOW_TRACKER_V3_USER_';
+    const USERS_REGISTRY_KEY = 'FIKR_MERCHANDISE_CASHFLOW_TRACKER_USERS_V2';
+    const SESSION_USER_KEY = 'FIKR_MERCHANDISE_CASHFLOW_TRACKER_ACTIVE_USER_V2';
+    const WINDOW_NAME_PREFIX = 'FIKR_TRACKER_STATE_V3::';
+    const CLOUD_COLLECTION_NAME = 'merchandise_tracker_v3';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB114IGyfcZCZ3zYUu4IT4QzJKtZYYtKiA",
+      authDomain: "telebirr-9fd73.firebaseapp.com",
+      projectId: "telebirr-9fd73",
+      storageBucket: "telebirr-9fd73.firebasestorage.app",
+      messagingSenderId: "117631154478",
+      appId: "1:117631154478:web:10fa7ea460e3fb5186a2bf",
+      measurementId: "G-6FW74VTDGF"
+    };
+
+    const state = {
+      activeTab: 'summary',
+      authMode: 'login',
+      currentUser: null,
+      openingCash: 50000,
+      sales: [],
+      inventory: [],
+      cashFlow: [],
+      lastUpdated: null,
+      cloudEnabled: false,
+      suppressCloudPush: false
+    };
+
+    let cloudDocRef = null;
+    let cloudUnsubscribe = null;
+    let firebaseDbInstance = null;
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        error: 'bg-rose-700 text-white border-rose-600',
+        info: 'bg-navy-800 text-white border-navy-700'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function formatETB(num) {
+      const val = Number(num) || 0;
+      return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ETB';
+    }
+
+    function formatNum(num) {
+      const val = Number(num) || 0;
+      return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getUserStorageKey(userId) {
+      return `${STORAGE_KEY_PREFIX}${userId}`;
+    }
+
+    function readUsersRegistry() {
+      try {
+        const raw = localStorage.getItem(USERS_REGISTRY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        console.warn('Error reading users registry:', err);
+        return [];
+      }
+    }
+
+    function writeUsersRegistry(users) {
+      try {
+        localStorage.setItem(USERS_REGISTRY_KEY, JSON.stringify(users));
+      } catch (err) {
+        console.warn('Error saving users registry:', err);
+      }
+    }
+
+    function generateUniqueUserId() {
+      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const timePart = Date.now().toString(36).slice(-4).toUpperCase();
+      return `USR-${timePart}${rand}`;
+    }
+
+    async function hashPassword(password) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(password);
+      if (window.crypto && window.crypto.subtle) {
+        const digest = await window.crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+      }
+      // Fallback deterministic hash if SubtleCrypto is unavailable
+      let h = 2166136261;
+      for (let i = 0; i < data.length; i++) {
+        h ^= data[i];
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function setAuthError(msg) {
+      const box = document.getElementById('authErrorBox');
+      if (!box) return;
+      if (!msg) {
+        box.textContent = '';
+        box.classList.add('hidden');
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode === 'register' ? 'register' : 'login';
+      const loginBtn = document.getElementById('authModeLoginBtn');
+      const registerBtn = document.getElementById('authModeRegisterBtn');
+      const confirmGroup = document.getElementById('authConfirmPasswordGroup');
+      const confirmInput = document.getElementById('authConfirmPassword');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const pwInput = document.getElementById('authPassword');
+
+      setAuthError('');
+
+      if (state.authMode === 'login') {
+        loginBtn.className = 'py-2 px-3 rounded-lg bg-white text-navy-900 text-xs font-bold shadow-xs transition';
+        registerBtn.className = 'py-2 px-3 rounded-lg text-blue-100 hover:bg-white/10 text-xs font-bold transition';
+        confirmGroup.classList.add('hidden');
+        if (confirmInput) confirmInput.required = false;
+        if (pwInput) pwInput.autocomplete = 'current-password';
+        submitBtn.textContent = 'ግባ (Sign In)';
+      } else {
+        registerBtn.className = 'py-2 px-3 rounded-lg bg-white text-navy-900 text-xs font-bold shadow-xs transition';
+        loginBtn.className = 'py-2 px-3 rounded-lg text-blue-100 hover:bg-white/10 text-xs font-bold transition';
+        confirmGroup.classList.remove('hidden');
+        if (confirmInput) confirmInput.required = true;
+        if (pwInput) pwInput.autocomplete = 'new-password';
+        submitBtn.textContent = 'አካውንት እና ID ፍጠር (Create ID)';
+      }
+    }
+
+    function syncAuthVisibility() {
+      const authGate = document.getElementById('authGateContainer');
+      const mainApp = document.getElementById('mainAppContainer');
+      const userBadge = document.getElementById('activeUserBadge');
+      const idLabel = document.getElementById('activeUserIdLabel');
+      const nameLabel = document.getElementById('activeUsernameLabel');
+
+      if (!authGate || !mainApp) return;
+
+      if (state.currentUser) {
+        authGate.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        if (userBadge) {
+          userBadge.classList.remove('hidden');
+          userBadge.classList.add('flex');
+        }
+        if (idLabel) idLabel.textContent = state.currentUser.userId;
+        if (nameLabel) nameLabel.textContent = state.currentUser.username;
+      } else {
+        authGate.classList.remove('hidden');
+        mainApp.classList.add('hidden');
+        if (userBadge) {
+          userBadge.classList.add('hidden');
+          userBadge.classList.remove('flex');
+        }
+      }
+    }
+
+    function resetWorkingState() {
+      state.openingCash = 50000;
+      state.sales = [];
+      state.inventory = [];
+      state.cashFlow = [];
+      state.lastUpdated = null;
+      const openInput = document.getElementById('openingCashInput');
+      if (openInput) openInput.value = 50000;
+    }
+
+    function readWindowNameStore() {
+      try {
+        if (typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+          const parsed = JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length));
+          if (parsed && typeof parsed === 'object') {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.warn('window.name parse note:', err);
+      }
+      return {};
+    }
+
+    function writeWindowNameStore(userId, payload) {
+      try {
+        const currentStore = readWindowNameStore();
+        currentStore[userId] = payload;
+        window.name = WINDOW_NAME_PREFIX + JSON.stringify(currentStore);
+      } catch (err) {
+        console.warn('window.name write note:', err);
+      }
+    }
+
+    function loadPersistedState() {
+      if (!state.currentUser) return;
+      const userId = state.currentUser.userId;
+      const storageKey = getUserStorageKey(userId);
+      let loaded = null;
+
+      try {
+        const rawLocal = localStorage.getItem(storageKey);
+        if (rawLocal) {
+          loaded = JSON.parse(rawLocal);
+        }
+      } catch (err) {
+        console.warn('localStorage read note:', err);
+      }
+
+      if (!loaded) {
+        const winStore = readWindowNameStore();
+        if (winStore[userId]) {
+          loaded = winStore[userId];
+        }
+      }
+
+      if (loaded && typeof loaded === 'object') {
+        state.openingCash = typeof loaded.openingCash === 'number' ? loaded.openingCash : 50000;
+        state.sales = Array.isArray(loaded.sales) ? loaded.sales : [];
+        state.inventory = Array.isArray(loaded.inventory) ? loaded.inventory : [];
+        state.cashFlow = Array.isArray(loaded.cashFlow) ? loaded.cashFlow : [];
+        state.lastUpdated = loaded.lastUpdated || null;
+      } else {
+        resetWorkingState();
+      }
+
+      const openInput = document.getElementById('openingCashInput');
+      if (openInput) openInput.value = state.openingCash;
+    }
+
+    function persistState(pushToCloud = true) {
+      if (!state.currentUser) return;
+      const userId = state.currentUser.userId;
+      state.lastUpdated = new Date().toISOString();
+
+      const payload = {
+        userId,
+        username: state.currentUser.username,
+        openingCash: Number(state.openingCash) || 0,
+        sales: state.sales,
+        inventory: state.inventory,
+        cashFlow: state.cashFlow,
+        lastUpdated: state.lastUpdated
+      };
+
+      try {
+        localStorage.setItem(getUserStorageKey(userId), JSON.stringify(payload));
+      } catch (err) {
+        console.warn('localStorage write note:', err);
+      }
+
+      writeWindowNameStore(userId, payload);
+      setStorageStatus('local', `ተቀምጧል (${userId})`);
+
+      if (pushToCloud && cloudDocRef && !state.suppressCloudPush) {
+        setDoc(cloudDocRef, payload, { merge: true }).catch((err) => {
+          console.warn('Firestore write notice:', err);
+        });
+      }
+    }
+
+    function setStorageStatus(mode, label) {
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      if (!dot || !text) return;
+      if (mode === 'cloud') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        text.textContent = label || 'Firebase Synced';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-300';
+        text.textContent = label || 'Local Storage Active';
+      }
+    }
+
+    function bindUserCloudDoc() {
+      if (cloudUnsubscribe) {
+        cloudUnsubscribe();
+        cloudUnsubscribe = null;
+      }
+      cloudDocRef = null;
+
+      if (!firebaseDbInstance || !state.currentUser) return;
+
+      cloudDocRef = doc(firebaseDbInstance, CLOUD_COLLECTION_NAME, `user_${state.currentUser.userId}`);
+      cloudUnsubscribe = onSnapshot(
+        cloudDocRef,
+        (snap) => {
+          if (!snap.exists() || !state.currentUser) return;
+          const remote = snap.data();
+          const remoteTime = remote.lastUpdated ? Date.parse(remote.lastUpdated) : 0;
+          const localTime = state.lastUpdated ? Date.parse(state.lastUpdated) : 0;
+
+          if (remoteTime > localTime) {
+            state.suppressCloudPush = true;
+            state.openingCash = typeof remote.openingCash === 'number' ? remote.openingCash : state.openingCash;
+            state.sales = Array.isArray(remote.sales) ? remote.sales : state.sales;
+            state.inventory = Array.isArray(remote.inventory) ? remote.inventory : state.inventory;
+            state.cashFlow = Array.isArray(remote.cashFlow) ? remote.cashFlow : state.cashFlow;
+            state.lastUpdated = remote.lastUpdated;
+
+            try {
+              localStorage.setItem(getUserStorageKey(state.currentUser.userId), JSON.stringify({
+                userId: state.currentUser.userId,
+                username: state.currentUser.username,
+                openingCash: state.openingCash,
+                sales: state.sales,
+                inventory: state.inventory,
+                cashFlow: state.cashFlow,
+                lastUpdated: state.lastUpdated
+              }));
+            } catch (_) {}
+
+            const openInput = document.getElementById('openingCashInput');
+            if (openInput) openInput.value = state.openingCash;
+            renderAll();
+            state.suppressCloudPush = false;
+            setStorageStatus('cloud', `Cloud Synced (${state.currentUser.userId})`);
+          }
+        },
+        (err) => {
+          console.warn('Firestore snapshot notice:', err);
+          const banner = document.getElementById('permissionBanner');
+          if (banner && state.currentUser) {
+            banner.classList.remove('hidden');
+          }
+        }
+      );
+    }
+
+    async function initCloudSync() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        firebaseDbInstance = getFirestore(app);
+        await signInAnonymously(auth);
+        state.cloudEnabled = true;
+        if (state.currentUser) {
+          bindUserCloudDoc();
+        }
+      } catch (err) {
+        console.warn('Cloud initialization fallback to local storage:', err);
+        state.cloudEnabled = false;
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      setAuthError('');
+
+      const usernameInput = document.getElementById('authUsername');
+      const passwordInput = document.getElementById('authPassword');
+      const confirmInput = document.getElementById('authConfirmPassword');
+
+      const rawUsername = (usernameInput?.value || '').trim();
+      const password = passwordInput?.value || '';
+      const confirmPassword = confirmInput?.value || '';
+
+      if (!rawUsername) {
+        setAuthError('እባክዎ የተጠቃሚ ስም ያስገቡ (Username is required).');
+        return;
+      }
+      if (password.length < 4) {
+        setAuthError('የይለፍ ቃል ቢያንስ 4 ቁምፊዎች መሆን አለበት (Password must be at least 4 characters).');
+        return;
+      }
+
+      const normalizedUsername = rawUsername.toLowerCase();
+      const passwordHash = await hashPassword(password);
+      const users = readUsersRegistry();
+
+      if (state.authMode === 'register') {
+        if (password !== confirmPassword) {
+          setAuthError('የይለፍ ቃል አልተመሳሰለም (Passwords do not match).');
+          return;
+        }
+        const exists = users.some((u) => u.username.toLowerCase() === normalizedUsername);
+        if (exists) {
+          setAuthError('ይህ የተጠቃሚ ስም አስቀድሞ ተመዝግቧል። እባክዎ ሌላ ስም ይጠቀሙ ወይም ይግቡ።');
+          return;
+        }
+
+        const newUser = {
+          userId: generateUniqueUserId(),
+          username: rawUsername,
+          passwordHash,
+          createdAt: new Date().toISOString()
+        };
+        users.push(newUser);
+        writeUsersRegistry(users);
+
+        state.currentUser = newUser;
+        try {
+          sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify({ userId: newUser.userId }));
+        } catch (_) {}
+
+        resetWorkingState();
+        persistState(true);
+        bindUserCloudDoc();
+        syncAuthVisibility();
+        renderAll();
+        if (passwordInput) passwordInput.value = '';
+        if (confirmInput) confirmInput.value = '';
+        showToast(`አዲስ አካውንት ተፈጥሯል (${newUser.userId})!`, 'success');
+      } else {
+        const matched = users.find((u) => u.username.toLowerCase() === normalizedUsername);
+        if (!matched) {
+          setAuthError('የተጠቃሚ ስም አልተገኘም። እባክዎ መጀመሪያ "አዲስ አካውንት (Create ID)" ይፍጠሩ።');
+          return;
+        }
+        if (matched.passwordHash !== passwordHash) {
+          setAuthError('የተሳሳተ የይለፍ ቃል (Incorrect password).');
+          return;
+        }
+
+        state.currentUser = matched;
+        try {
+          sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify({ userId: matched.userId }));
+        } catch (_) {}
+
+        loadPersistedState();
+        bindUserCloudDoc();
+        syncAuthVisibility();
+        renderAll();
+        if (passwordInput) passwordInput.value = '';
+        showToast(`እንኳን ደህና መጡ፣ ${matched.username} (${matched.userId})!`, 'success');
+      }
+    }
+
+    function signOutUser() {
+      if (cloudUnsubscribe) {
+        cloudUnsubscribe();
+        cloudUnsubscribe = null;
+      }
+      cloudDocRef = null;
+      state.currentUser = null;
+      try {
+        sessionStorage.removeItem(SESSION_USER_KEY);
+      } catch (_) {}
+      resetWorkingState();
+      syncAuthVisibility();
+      setAuthMode('login');
+      showToast('ወጥተዋል (Signed out).', 'info');
+    }
+
+    function askConfirmation(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirmModal');
+        const titleEl = document.getElementById('confirmTitle');
+        const msgEl = document.getElementById('confirmMessage');
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+
+        if (!modal || !okBtn || !cancelBtn) {
+          resolve(false);
+          return;
+        }
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        modal.classList.remove('hidden');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          resolve(result);
+        };
+
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+      });
+    }
+
+    function setDefaultDates() {
+      const today = new Date().toISOString().split('T')[0];
+      const saleDate = document.getElementById('saleDate');
+      const cfDate = document.getElementById('cfDate');
+      if (saleDate && !saleDate.value) saleDate.value = today;
+      if (cfDate && !cfDate.value) cfDate.value = today;
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      const tabs = ['summary', 'sales', 'inventory', 'cashflow'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tab-${t}`);
+        const badge = document.getElementById(`tab-badge-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (!btn || !badge || !panel) return;
+
+        if (t === tabName) {
+          btn.className = 'tab-active rounded-2xl p-3.5 text-left transition border border-slate-200/80 flex items-center gap-3';
+          badge.className = 'w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0 font-bold text-sm';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'tab-inactive rounded-2xl p-3.5 text-left transition border border-slate-200/80 flex items-center gap-3';
+          badge.className = 'w-9 h-9 rounded-xl bg-navy-100 text-navy-800 flex items-center justify-center shrink-0 font-bold text-sm';
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function onSaleItemSelect(val) {
+      const match = state.inventory.find(
+        (i) => (i.itemName || '').trim().toLowerCase() === (val || '').trim().toLowerCase()
+      );
+      if (match) {
+        const priceEl = document.getElementById('saleUnitPrice');
+        const costEl = document.getElementById('saleUnitCost');
+        if (priceEl) priceEl.value = Number(match.sellPrice) || 0;
+        if (costEl) costEl.value = Number(match.unitCost) || 0;
+        updateSalePreview();
+      }
+    }
+
+    function updateSalePreview() {
+      const qty = Number(document.getElementById('saleQty')?.value) || 0;
+      const price = Number(document.getElementById('saleUnitPrice')?.value) || 0;
+      const cost = Number(document.getElementById('saleUnitCost')?.value) || 0;
+      const total = qty * price;
+      const profit = total - (qty * cost);
+      const margin = total > 0 ? ((profit / total) * 100).toFixed(1) : '0.0';
+
+      const totalEl = document.getElementById('previewSaleTotal');
+      const profitEl = document.getElementById('previewSaleProfit');
+      if (totalEl) totalEl.textContent = formatETB(total);
+      if (profitEl) profitEl.textContent = `${formatETB(profit)} (${margin}%)`;
+    }
+
+    function saveOpeningCash() {
+      const input = document.getElementById('openingCashInput');
+      const val = Number(input?.value);
+      if (isNaN(val) || val < 0) {
+        showToast('እባክዎ ትክክለኛ የመነሻ ገንዘብ መጠን ያስገቡ።', 'error');
+        return;
+      }
+      state.openingCash = val;
+      persistState(true);
+      renderAll();
+      showToast('የመነሻ ጥሬ ገንዘብ ተቀምጧል (Opening Cash Saved)!', 'success');
+    }
+
+    function handleAddSale(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+
+      const date = document.getElementById('saleDate').value;
+      const itemName = document.getElementById('saleItemName').value.trim();
+      const paymentType = document.getElementById('salePaymentType').value;
+      const qty = Number(document.getElementById('saleQty').value);
+      const unitPrice = Number(document.getElementById('saleUnitPrice').value);
+      const unitCost = Number(document.getElementById('saleUnitCost').value);
+
+      if (!itemName || !date || qty <= 0) {
+        showToast('እባክዎ የሽያጭ መረጃዎችን በትክክል ይሙሉ።', 'error');
+        return;
+      }
+
+      const saleRecord = {
+        id: 'sale_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date,
+        itemName,
+        paymentType,
+        qty,
+        unitPrice,
+        unitCost
+      };
+
+      state.sales.unshift(saleRecord);
+      state.sales.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const isCashLike = ['Cash', 'Telebirr', 'Bank Transfer'].includes(paymentType);
+      if (isCashLike && (qty * unitPrice) > 0) {
+        const account = paymentType === 'Bank Transfer'
+          ? 'Bank'
+          : (paymentType === 'Telebirr' ? 'Telebirr' : 'Cash');
+
+        state.cashFlow.push({
+          id: 'cf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          date,
+          type: 'Inflow',
+          category: 'Cash Sales',
+          account,
+          amount: qty * unitPrice,
+          description: `Sale: ${itemName} (${qty} pcs)`
+        });
+      }
+
+      persistState(true);
+      renderAll();
+
+      document.getElementById('salesForm').reset();
+      document.getElementById('saleQty').value = 1;
+      setDefaultDates();
+      updateSalePreview();
+      showToast('ሽያጩ ተመዝግቧል (Sale Recorded)!', 'success');
+    }
+
+    function handleAddInventory(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+
+      const sku = document.getElementById('invSku').value.trim();
+      const itemName = document.getElementById('invName').value.trim();
+      const startStock = Number(document.getElementById('invStartStock').value) || 0;
+      const addedStock = Number(document.getElementById('invAddedStock').value) || 0;
+      const unitCost = Number(document.getElementById('invUnitCost').value) || 0;
+      const sellPrice = Number(document.getElementById('invSellPrice').value) || 0;
+      const reorderLevel = Number(document.getElementById('invReorderLevel').value) || 5;
+      const logOutflow = Boolean(document.getElementById('invLogCashOutflow')?.checked);
+
+      if (!sku || !itemName) {
+        showToast('እባክዎ SKU እና የዕቃውን ስም ያስገቡ።', 'error');
+        return;
+      }
+
+      const existing = state.inventory.find(
+        (i) => (i.itemName || '').trim().toLowerCase() === itemName.toLowerCase()
+          || (i.sku || '').trim().toLowerCase() === sku.toLowerCase()
+      );
+
+      let purchaseUnits = 0;
+      if (existing) {
+        existing.addedStock = (Number(existing.addedStock) || 0) + addedStock;
+        existing.unitCost = unitCost;
+        existing.sellPrice = sellPrice;
+        existing.reorderLevel = reorderLevel;
+        purchaseUnits = addedStock;
+      } else {
+        state.inventory.push({
+          id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          sku,
+          itemName,
+          startStock,
+          addedStock,
+          unitCost,
+          sellPrice,
+          reorderLevel
+        });
+        purchaseUnits = startStock + addedStock;
+      }
+
+      state.inventory.sort((a, b) => (a.sku || '').localeCompare(b.sku || ''));
+
+      const purchaseCost = purchaseUnits * unitCost;
+      if (logOutflow && purchaseCost > 0) {
+        state.cashFlow.push({
+          id: 'cf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          date: new Date().toISOString().split('T')[0],
+          type: 'Outflow',
+          category: 'Inventory Purchase',
+          account: 'Cash',
+          amount: purchaseCost,
+          description: `Stock Purchase: ${itemName} (${purchaseUnits} pcs)`
+        });
+      }
+
+      persistState(true);
+      renderAll();
+
+      document.getElementById('inventoryForm').reset();
+      document.getElementById('invStartStock').value = 0;
+      document.getElementById('invAddedStock').value = 0;
+      document.getElementById('invReorderLevel').value = 5;
+      document.getElementById('invLogCashOutflow').checked = true;
+      showToast('የዕቃ ክምችት ተዘምኗል (Inventory Updated)!', 'success');
+    }
+
+    function onCfTypeChange() {
+      const type = document.getElementById('cfType')?.value;
+      const catSelect = document.getElementById('cfCategory');
+      if (!catSelect) return;
+      catSelect.value = type === 'Inflow' ? 'Credit Collection' : 'Rent';
+    }
+
+    function handleAddCashFlow(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+
+      const date = document.getElementById('cfDate').value;
+      const type = document.getElementById('cfType').value;
+      const category = document.getElementById('cfCategory').value;
+      const account = document.getElementById('cfAccount').value;
+      const amount = Number(document.getElementById('cfAmount').value);
+      const description = document.getElementById('cfDescription').value.trim();
+
+      if (!date || !description || amount <= 0) {
+        showToast('እባክዎ የገንዘብ እንቅስቃሴ መረጃዎችን በትክክል ይሙሉ።', 'error');
+        return;
+      }
+
+      state.cashFlow.push({
+        id: 'cf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date,
+        type,
+        category,
+        account,
+        amount,
+        description
+      });
+
+      persistState(true);
+      renderAll();
+
+      document.getElementById('cashFlowForm').reset();
+      setDefaultDates();
+      showToast('የጥሬ ገንዘብ እንቅስቃሴ ተመዝግቧል (Cash Entry Saved)!', 'success');
+    }
+
+    async function deleteRecord(listKey, id) {
+      if (!state.currentUser || !Array.isArray(state[listKey])) return;
+      const confirmed = await askConfirmation(
+        'መረጃውን መሰረዝ (Delete Record)',
+        'ይህንን መረጃ እስከመጨረሻው መሰረዝ ይፈልጋሉ? ይህ እርምጃ አይመለስም።'
+      );
+      if (!confirmed) return;
+
+      state[listKey] = state[listKey].filter((item) => item.id !== id);
+      persistState(true);
+      renderAll();
+      showToast('መረጃው ተሰርዟል (Deleted).', 'info');
+    }
+
+    function exportJSON() {
+      if (!state.currentUser) {
+        showToast('እባክዎ መጀመሪያ ይግቡ (Sign in first).', 'error');
+        return;
+      }
+      const backup = {
+        app: 'Fikr Merchandise & Cash Flow Tracker',
+        version: 3,
+        userId: state.currentUser.userId,
+        username: state.currentUser.username,
+        exportedAt: new Date().toISOString(),
+        openingCash: Number(state.openingCash) || 0,
+        sales: state.sales,
+        inventory: state.inventory,
+        cashFlow: state.cashFlow
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.currentUser.userId}_Tracker_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON Backup ወርዷል (Backup Exported)!', 'success');
+    }
+
+    function importJSON(event) {
+      const file = event.target?.files?.[0];
+      if (!file || !state.currentUser) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!parsed || typeof parsed !== 'object') {
+            showToast('የተሳሳተ የ JSON ፋይል (Invalid JSON file).', 'error');
+            return;
+          }
+          if (typeof parsed.openingCash === 'number') {
+            state.openingCash = parsed.openingCash;
+          }
+          if (Array.isArray(parsed.sales)) state.sales = parsed.sales;
+          if (Array.isArray(parsed.inventory)) state.inventory = parsed.inventory;
+          if (Array.isArray(parsed.cashFlow)) state.cashFlow = parsed.cashFlow;
+
+          const openInput = document.getElementById('openingCashInput');
+          if (openInput) openInput.value = state.openingCash;
+
+          persistState(true);
+          renderAll();
+          showToast('መረጃው በተሳካ ሁኔታ ተመልሷል (Backup Restored)!', 'success');
+        } catch (err) {
+          console.warn('JSON import error:', err);
+          showToast('JSON ፋይል ማንበብ አልተቻለም።', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function resetAllStorage() {
+      if (!state.currentUser) return;
+      const confirmed = await askConfirmation(
+        'ሁሉንም የአሁኑን ተጠቃሚ መረጃዎች ማጥፋት (Reset User Data)',
+        `የተጠቃሚ መታወቂያ (${state.currentUser.userId}) ሽያጭ፣ ክምችት እና የጥሬ ገንዘብ ፍሰት መዝገቦች በሙሉ ይሰረዛሉ። እርግጠኛ ነዎት?`
+      );
+      if (!confirmed) return;
+
+      resetWorkingState();
+      persistState(true);
+      renderAll();
+      showToast('የአሁኑ ተጠቃሚ መረጃዎች ተሰርዘዋል (User Data Reset).', 'info');
+    }
+
+    function exportCSV() {
+      if (!state.currentUser) {
+        showToast('እባክዎ መጀመሪያ ይግቡ (Sign in first).', 'error');
+        return;
+      }
+
+      let csv = '\uFEFF';
+      csv += `User ID: ${state.currentUser.userId}, Username: ${state.currentUser.username}\n\n`;
+      csv += '=== DAILY SALES LOG ===\n';
+      csv += 'Date,Item Name,Payment Type,Qty Sold,Unit Selling Price,Total Revenue,Unit Cost,Total COGS,Gross Profit,Margin %\n';
+
+      state.sales.forEach((s) => {
+        const qty = Number(s.qty) || 0;
+        const price = Number(s.unitPrice) || 0;
+        const cost = Number(s.unitCost) || 0;
+        const rev = qty * price;
+        const cogs = qty * cost;
+        const profit = rev - cogs;
+        const margin = rev > 0 ? ((profit / rev) * 100).toFixed(1) + '%' : '0.0%';
+        csv += `"${s.date}","${s.itemName}","${s.paymentType}",${qty},${price},${rev},${cost},${cogs},${profit},${margin}\n`;
+      });
+
+      csv += '\n=== INVENTORY LOG ===\n';
+      csv += 'SKU,Item Name,Starting Stock,Added Stock,Sold Qty,Ending Stock,Unit Cost,Closing Stock Value,Status\n';
+
+      state.inventory.forEach((item) => {
+        const sold = state.sales
+          .filter((s) => (s.itemName || '').trim().toLowerCase() === (item.itemName || '').trim().toLowerCase())
+          .reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
+        const start = Number(item.startStock) || 0;
+        const added = Number(item.addedStock) || 0;
+        const ending = start + added - sold;
+        const cost = Number(item.unitCost) || 0;
+        const val = ending * cost;
+        const reorder = Number(item.reorderLevel) || 5;
+        const status = ending <= 0 ? 'Out of Stock' : (ending <= reorder ? 'Low Stock' : 'In Stock');
+        csv += `"${item.sku}","${item.itemName}",${start},${added},${sold},${ending},${cost},${val},"${status}"\n`;
+      });
+
+      csv += '\n=== DAILY CASH FLOW LEDGER ===\n';
+      csv += 'Date,Description,Category,Account,Inflow,Outflow,Running Balance\n';
+
+      let bal = Number(state.openingCash) || 0;
+      const sortedCf = [...state.cashFlow].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      sortedCf.forEach((cf) => {
+        const inflow = cf.type === 'Inflow' ? (Number(cf.amount) || 0) : 0;
+        const outflow = cf.type === 'Outflow' ? (Number(cf.amount) || 0) : 0;
+        bal = bal + inflow - outflow;
+        csv += `"${cf.date}","${cf.description}","${cf.category}","${cf.account}",${inflow},${outflow},${bal}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.currentUser.userId}_Tracker_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('የ CSV ሪፖርት ወርዷል (CSV Exported)!', 'success');
+    }
+
+    function renderAll() {
+      renderInventory();
+      renderSales();
+      renderCashFlow();
+      renderMonthlySummary();
+    }
+
+    function renderInventory() {
+      const search = (document.getElementById('inventorySearchInput')?.value || '').trim().toLowerCase();
+      const tbody = document.getElementById('inventoryTbody');
+      const tfoot = document.getElementById('inventoryTfoot');
+      const datalist = document.getElementById('inventoryItemsDatalist');
+      if (!tbody || !tfoot) return;
+
+      if (datalist) {
+        datalist.innerHTML = state.inventory
+          .map((i) => `<option value="${i.itemName}"></option>`)
+          .join('');
+      }
+
+      let totalStart = 0;
+      let totalAdded = 0;
+      let totalSold = 0;
+      let totalEnding = 0;
+      let totalValue = 0;
+      let lowStockCount = 0;
+      const rows = [];
+
+      state.inventory.forEach((item) => {
+        const sold = state.sales
+          .filter((s) => (s.itemName || '').trim().toLowerCase() === (item.itemName || '').trim().toLowerCase())
+          .reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
+
+        const start = Number(item.startStock) || 0;
+        const added = Number(item.addedStock) || 0;
+        const ending = start + added - sold;
+        const cost = Number(item.unitCost) || 0;
+        const val = ending * cost;
+        const reorder = Number(item.reorderLevel) || 5;
+
+        totalStart += start;
+        totalAdded += added;
+        totalSold += sold;
+        totalEnding += ending;
+        totalValue += val;
+
+        let badgeClass = 'bg-emerald-100 text-emerald-800';
+        let badgeLabel = 'በቂ ክምችት (In Stock)';
+        if (ending <= 0) {
+          badgeClass = 'bg-rose-100 text-rose-800';
+          badgeLabel = 'አልቋል (Out of Stock)';
+          lowStockCount++;
+        } else if (ending <= reorder) {
+          badgeClass = 'bg-amber-100 text-amber-800';
+          badgeLabel = 'ዝቅተኛ (Low Stock)';
+          lowStockCount++;
+        }
+
+        if (search && !(item.itemName || '').toLowerCase().includes(search) && !(item.sku || '').toLowerCase().includes(search)) {
+          return;
+        }
+
+        rows.push(`
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-600">${item.sku}</td>
+            <td class="py-3 px-4 font-semibold text-navy-900">${item.itemName}</td>
+            <td class="py-3 px-3 text-right">${start}</td>
+            <td class="py-3 px-3 text-right text-blue-700 font-medium">+${added}</td>
+            <td class="py-3 px-3 text-right text-amber-700 font-medium">-${sold}</td>
+            <td class="py-3 px-3 text-right font-extrabold text-navy-900">${ending}</td>
+            <td class="py-3 px-3 text-right text-slate-600">${formatNum(cost)}</td>
+            <td class="py-3 px-3 text-right font-bold text-navy-900">${formatNum(val)}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">${badgeLabel}</span>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <button type="button" onclick="window.appActions.deleteRecord('inventory', '${item.id}')" title="ሰርዝ" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                </svg>
+              </button>
+            </td>
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = rows.length
+        ? rows.join('')
+        : `<tr><td colspan="10" class="py-8 text-center text-slate-400 text-sm">ምንም የተመዘገበ ዕቃ የለም። ከላይ ባለው ቅጽ አዲስ ዕቃ ይመዝግቡ።</td></tr>`;
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="2" class="py-3 px-4">ጠቅላላ ክምችት (Total Inventory)</td>
+          <td class="py-3 px-3 text-right">${totalStart}</td>
+          <td class="py-3 px-3 text-right">+${totalAdded}</td>
+          <td class="py-3 px-3 text-right">-${totalSold}</td>
+          <td class="py-3 px-3 text-right">${totalEnding}</td>
+          <td class="py-3 px-3 text-right">-</td>
+          <td class="py-3 px-3 text-right">${formatETB(totalValue)}</td>
+          <td colspan="2"></td>
+        </tr>
+      `;
+
+      const kpiStock = document.getElementById('kpiStockValue');
+      const kpiLow = document.getElementById('kpiLowStockCount');
+      if (kpiStock) kpiStock.textContent = formatETB(totalValue);
+      if (kpiLow) kpiLow.textContent = lowStockCount;
+    }
+
+    function renderSales() {
+      const search = (document.getElementById('salesSearchInput')?.value || '').trim().toLowerCase();
+      const tbody = document.getElementById('salesTbody');
+      const tfoot = document.getElementById('salesTfoot');
+      if (!tbody || !tfoot) return;
+
+      let totalQty = 0;
+      let totalRev = 0;
+      let totalCogs = 0;
+      let totalProfit = 0;
+      const rows = [];
+
+      state.sales.forEach((s) => {
+        const qty = Number(s.qty) || 0;
+        const price = Number(s.unitPrice) || 0;
+        const cost = Number(s.unitCost) || 0;
+        const rev = qty * price;
+        const cogs = qty * cost;
+        const profit = rev - cogs;
+        const margin = rev > 0 ? ((profit / rev) * 100).toFixed(1) : '0.0';
+
+        totalQty += qty;
+        totalRev += rev;
+        totalCogs += cogs;
+        totalProfit += profit;
+
+        if (
+          search &&
+          !(s.itemName || '').toLowerCase().includes(search) &&
+          !(s.paymentType || '').toLowerCase().includes(search)
+        ) {
+          return;
+        }
+
+        const payBadge = s.paymentType === 'Credit'
+          ? 'bg-amber-100 text-amber-800'
+          : 'bg-blue-100 text-navy-800';
+
+        rows.push(`
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${s.date}</td>
+            <td class="py-3 px-4 font-semibold text-navy-900">${s.itemName}</td>
+            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md text-xs font-semibold ${payBadge}">${s.paymentType}</span></td>
+            <td class="py-3 px-3 text-right font-medium">${qty}</td>
+            <td class="py-3 px-3 text-right text-slate-600">${formatNum(price)}</td>
+            <td class="py-3 px-3 text-right font-bold text-navy-900">${formatNum(rev)}</td>
+            <td class="py-3 px-3 text-right text-slate-500">${formatNum(cogs)}</td>
+            <td class="py-3 px-3 text-right font-bold text-emerald-700">${formatNum(profit)}</td>
+            <td class="py-3 px-3 text-right font-semibold text-emerald-700">${margin}%</td>
+            <td class="py-3 px-3 text-center">
+              <button type="button" onclick="window.appActions.deleteRecord('sales', '${s.id}')" title="ሰርዝ" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                </svg>
+              </button>
+            </td>
+          </tr>
+        `);
+      });
+
+      const countBadge = document.getElementById('salesCountBadge');
+      if (countBadge) countBadge.textContent = state.sales.length;
+
+      tbody.innerHTML = rows.length
+        ? rows.join('')
+        : `<tr><td colspan="10" class="py-8 text-center text-slate-400 text-sm">ምንም የተመዘገበ ሽያጭ የለም።</td></tr>`;
+
+      const overallMargin = totalRev > 0 ? ((totalProfit / totalRev) * 100).toFixed(1) : '0.0';
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="3" class="py-3 px-4">ጠቅላላ ሽያጭ (Total Sales)</td>
+          <td class="py-3 px-3 text-right">${totalQty}</td>
+          <td class="py-3 px-3 text-right">-</td>
+          <td class="py-3 px-3 text-right">${formatETB(totalRev)}</td>
+          <td class="py-3 px-3 text-right">${formatETB(totalCogs)}</td>
+          <td class="py-3 px-3 text-right text-emerald-700">${formatETB(totalProfit)}</td>
+          <td class="py-3 px-3 text-right text-emerald-700">${overallMargin}%</td>
+          <td></td>
+        </tr>
+      `;
+
+      const kpiRev = document.getElementById('kpiTotalRevenue');
+      const kpiCogs = document.getElementById('kpiTotalCogs');
+      const kpiGp = document.getElementById('kpiGrossProfit');
+      const kpiGm = document.getElementById('kpiGrossMargin');
+      if (kpiRev) kpiRev.textContent = formatETB(totalRev);
+      if (kpiCogs) kpiCogs.textContent = formatETB(totalCogs);
+      if (kpiGp) kpiGp.textContent = formatETB(totalProfit);
+      if (kpiGm) kpiGm.textContent = `${overallMargin}% Margin`;
+    }
+
+    function renderCashFlow() {
+      const search = (document.getElementById('cfSearchInput')?.value || '').trim().toLowerCase();
+      const tbody = document.getElementById('cashFlowTbody');
+      const tfoot = document.getElementById('cashFlowTfoot');
+      const breakdownStrip = document.getElementById('accountBreakdownStrip');
+      if (!tbody || !tfoot) return;
+
+      const opening = Number(state.openingCash) || 0;
+      const cfBanner = document.getElementById('cfOpeningBanner');
+      const kpiOpen = document.getElementById('kpiOpeningCashDisplay');
+      if (cfBanner) cfBanner.textContent = formatETB(opening);
+      if (kpiOpen) kpiOpen.textContent = formatETB(opening);
+
+      let runningBalance = opening;
+      let totalIn = 0;
+      let totalOut = 0;
+      const accountNet = { Cash: 0, Telebirr: 0, Bank: 0 };
+      const rows = [];
+
+      const chronological = [...state.cashFlow].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      chronological.forEach((cf) => {
+        const inflow = cf.type === 'Inflow' ? (Number(cf.amount) || 0) : 0;
+        const outflow = cf.type === 'Outflow' ? (Number(cf.amount) || 0) : 0;
+        runningBalance = runningBalance + inflow - outflow;
+        totalIn += inflow;
+        totalOut += outflow;
+
+        const acc = cf.account === 'Telebirr' ? 'Telebirr' : (cf.account === 'Bank' ? 'Bank' : 'Cash');
+        accountNet[acc] += inflow - outflow;
+
+        if (
+          search &&
+          !(cf.description || '').toLowerCase().includes(search) &&
+          !(cf.category || '').toLowerCase().includes(search) &&
+          !acc.toLowerCase().includes(search)
+        ) {
+          return;
+        }
+
+        rows.push(`
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${cf.date}</td>
+            <td class="py-3 px-4 font-medium text-navy-900">${cf.description}</td>
+            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${cf.category}</span></td>
+            <td class="py-3 px-3 text-xs font-semibold text-slate-600">${acc}</td>
+            <td class="py-3 px-3 text-right font-bold text-emerald-700">${inflow > 0 ? '+' + formatNum(inflow) : '-'}</td>
+            <td class="py-3 px-3 text-right font-bold text-rose-700">${outflow > 0 ? '-' + formatNum(outflow) : '-'}</td>
+            <td class="py-3 px-4 text-right font-extrabold text-navy-900">${formatNum(runningBalance)}</td>
+            <td class="py-3 px-3 text-center">
+              <button type="button" onclick="window.appActions.deleteRecord('cashFlow', '${cf.id}')" title="ሰርዝ" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                </svg>
+              </button>
+            </td>
+          </tr>
+        `);
+      });
+
+      if (breakdownStrip) {
+        breakdownStrip.innerHTML = `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-slate-500 font-semibold">ጥሬ ገንዘብ (Cash Net Flow)</div>
+              <div class="text-base font-extrabold text-navy-900 mt-0.5">${formatETB(accountNet.Cash)}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-navy-800">Cash</span>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-slate-500 font-semibold">ቴሌብር (Telebirr Net Flow)</div>
+              <div class="text-base font-extrabold text-emerald-700 mt-0.5">${formatETB(accountNet.Telebirr)}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">Telebirr</span>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-slate-500 font-semibold">ባንክ (Bank Net Flow)</div>
+              <div class="text-base font-extrabold text-indigo-700 mt-0.5">${formatETB(accountNet.Bank)}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">Bank</span>
+          </div>
+        `;
+      }
+
+      tbody.innerHTML = rows.length
+        ? rows.join('')
+        : `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-sm">ምንም የጥሬ ገንዘብ እንቅስቃሴ አልተመዘገበም።</td></tr>`;
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="4" class="py-3 px-4">ጠቅላላ የገንዘብ ፍሰት (Total Cash Flow)</td>
+          <td class="py-3 px-3 text-right text-emerald-700">+${formatETB(totalIn)}</td>
+          <td class="py-3 px-3 text-right text-rose-700">-${formatETB(totalOut)}</td>
+          <td class="py-3 px-4 text-right">${formatETB(runningBalance)}</td>
+          <td></td>
+        </tr>
+      `;
+
+      const kpiEnd = document.getElementById('kpiEndingCash');
+      const sumIn = document.getElementById('summaryTotalInflow');
+      const sumOut = document.getElementById('summaryTotalOutflow');
+      const sumNet = document.getElementById('summaryNetCashFlow');
+      if (kpiEnd) kpiEnd.textContent = formatETB(runningBalance);
+      if (sumIn) sumIn.textContent = formatETB(totalIn);
+      if (sumOut) sumOut.textContent = formatETB(totalOut);
+      if (sumNet) sumNet.textContent = formatETB(totalIn - totalOut);
+    }
+
+    function renderMonthlySummary() {
+      const tbody = document.getElementById('monthlySummaryTbody');
+      if (!tbody) return;
+
+      const months = ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'];
+      const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+
+      const dataByMonth = months.map((ym) => {
+        const monthSales = state.sales.filter((s) => (s.date || '').startsWith(ym));
+        const monthCf = state.cashFlow.filter((c) => (c.date || '').startsWith(ym));
+
+        const cashSales = monthCf
+          .filter((c) => c.type === 'Inflow' && c.category === 'Cash Sales')
+          .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+
+        const creditCollections = monthCf
+          .filter((c) => c.type === 'Inflow' && c.category === 'Credit Collection')
+          .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+
+        const otherInflows = monthCf
+          .filter((c) => c.type === 'Inflow' && !['Cash Sales', 'Credit Collection'].includes(c.category))
+          .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+
+        const invPurchases = monthCf
+          .filter((c) => c.type === 'Outflow' && c.category === 'Inventory Purchase')
+          .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+
+        const rent = monthCf
+          .filter((c) => c.type === 'Outflow' && c.category === 'Rent')
+          .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+
+        const salaries = monthCf
+          .filter((c) => c.type === 'Outflow' && c.category === 'Salaries')
+          .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+
+        const taxes = monthCf
+          .filter((c) => c.type === 'Outflow' && c.category === 'Taxes')
+          .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+
+        const otherOpEx = monthCf
+          .filter((c) => c.type === 'Outflow' && !['Inventory Purchase', 'Rent', 'Salaries', 'Taxes'].includes(c.category))
+          .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+
+        const totalInflow = cashSales + creditCollections + otherInflows;
+        const totalOutflow = invPurchases + rent + salaries + taxes + otherOpEx;
+        const netCashFlow = totalInflow - totalOutflow;
+
+        const revenue = monthSales.reduce((sum, s) => sum + ((Number(s.qty) || 0) * (Number(s.unitPrice) || 0)), 0);
+        const cogs = monthSales.reduce((sum, s) => sum + ((Number(s.qty) || 0) * (Number(s.unitCost) || 0)), 0);
+        const grossProfit = revenue - cogs;
+        const opExTotal = rent + salaries + taxes + otherOpEx;
+        const netProfit = grossProfit - opExTotal;
+
+        return {
+          cashSales,
+          creditCollections,
+          otherInflows,
+          totalInflow,
+          invPurchases,
+          rent,
+          salaries,
+          taxes,
+          otherOpEx,
+          totalOutflow,
+          netCashFlow,
+          revenue,
+          cogs,
+          grossProfit,
+          netProfit
+        };
+      });
+
+      let rollingCash = Number(state.openingCash) || 0;
+      dataByMonth.forEach((m) => {
+        m.beginningCash = rollingCash;
+        m.endingCash = rollingCash + m.netCashFlow;
+        rollingCash = m.endingCash;
+      });
+
+      const totalRevAll = state.sales.reduce((s, x) => s + ((Number(x.qty) || 0) * (Number(x.unitPrice) || 0)), 0);
+      const totalCogsAll = state.sales.reduce((s, x) => s + ((Number(x.qty) || 0) * (Number(x.unitCost) || 0)), 0);
+      const totalOpExAll = state.cashFlow
+        .filter((c) => c.type === 'Outflow' && c.category !== 'Inventory Purchase')
+        .reduce((s, c) => s + (Number(c.amount) || 0), 0);
+      const netProfitAll = (totalRevAll - totalCogsAll) - totalOpExAll;
+      const netMarginAll = totalRevAll > 0 ? ((netProfitAll / totalRevAll) * 100).toFixed(1) : '0.0';
+      const kpiNetM = document.getElementById('kpiNetMargin');
+      if (kpiNetM) kpiNetM.textContent = `${netMarginAll}%`;
+
+      const chartContainer = document.getElementById('monthlyChartContainer');
+      if (chartContainer) {
+        const maxVal = Math.max(
+          10000,
+          ...dataByMonth.map((m) => Math.max(m.totalInflow, m.totalOutflow))
+        );
+
+        chartContainer.innerHTML = dataByMonth.map((m, idx) => {
+          const inHeight = Math.round((m.totalInflow / maxVal) * 100);
+          const outHeight = Math.round((m.totalOutflow / maxVal) * 100);
+          return `
+            <div class="flex-1 flex flex-col items-center h-full justify-end group">
+              <div class="w-full flex items-end justify-center gap-1.5 h-36">
+                <div style="height: ${Math.max(4, inHeight)}%" title="${monthLabels[idx]} Inflow: ${formatETB(m.totalInflow)}" class="w-4 sm:w-6 bg-emerald-500 rounded-t-md transition-all duration-500 group-hover:bg-emerald-600"></div>
+                <div style="height: ${Math.max(4, outHeight)}%" title="${monthLabels[idx]} Outflow: ${formatETB(m.totalOutflow)}" class="w-4 sm:w-6 bg-rose-500 rounded-t-md transition-all duration-500 group-hover:bg-rose-600"></div>
+              </div>
+              <span class="mt-2 text-xs font-bold text-slate-600">${monthLabels[idx]}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const sumField = (key) => dataByMonth.reduce((acc, m) => acc + (m[key] || 0), 0);
+      const makeRow = (label, key, isBold = false, bgClass = '', textClass = '') => {
+        const total = key === 'beginningCash'
+          ? dataByMonth[0].beginningCash
+          : (key === 'endingCash' ? dataByMonth[5].endingCash : sumField(key));
+
+        return `
+          <tr class="${bgClass} ${isBold ? 'font-bold' : ''}">
+            <td class="py-2.5 px-4 ${textClass || 'text-slate-800'}">${label}</td>
+            ${dataByMonth.map((m) => `<td class="py-2.5 px-3 text-right ${textClass}">${formatNum(m[key])}</td>`).join('')}
+            <td class="py-2.5 px-4 text-right bg-navy-50/70 ${textClass}">${formatNum(total)}</td>
+          </tr>
+        `;
+      };
+
+      tbody.innerHTML = `
+        ${makeRow('1. የመነሻ ጥሬ ገንዘብ (Beginning Cash Balance)', 'beginningCash', true, 'bg-slate-50', 'text-navy-900')}
+        <tr class="bg-emerald-50/50"><td colspan="8" class="py-1.5 px-4 text-[11px] font-bold uppercase tracking-wider text-emerald-800">የገቢ ዝርዝሮች (Cash Inflows)</td></tr>
+        ${makeRow('የጥሬ ገንዘብ ሽያጭ (Cash & Mobile Sales)', 'cashSales')}
+        ${makeRow('የተሰበሰበ ዱቤ (Credit Collections)', 'creditCollections')}
+        ${makeRow('ሌሎች ገቢዎች (Other Cash Inflows)', 'otherInflows')}
+        ${makeRow('ጠቅላላ የገባ ገንዘብ (Total Cash Inflows)', 'totalInflow', true, 'bg-emerald-50', 'text-emerald-800')}
+
+        <tr class="bg-rose-50/50"><td colspan="8" class="py-1.5 px-4 text-[11px] font-bold uppercase tracking-wider text-rose-800">የወጪ ዝርዝሮች (Cash Outflows)</td></tr>
+        ${makeRow('የዕቃ ግዢ ወጪ (Inventory Purchases)', 'invPurchases')}
+        ${makeRow('የሱቅ እና መጋዘን ኪራይ (Rent)', 'rent')}
+        ${makeRow('የሰራተኞች ደመወዝ (Salaries & Wages)', 'salaries')}
+        ${makeRow('ግብር እና ታክስ (VAT / TOT / Taxes)', 'taxes')}
+        ${makeRow('ሌሎች የስራ ማስኬጃ ወጪዎች (Utilities/Transport/Misc)', 'otherOpEx')}
+        ${makeRow('ጠቅላላ የወጣ ገንዘብ (Total Cash Outflows)', 'totalOutflow', true, 'bg-rose-50', 'text-rose-800')}
+
+        <tr class="bg-navy-50/70"><td colspan="8" class="py-1.5 px-4 text-[11px] font-bold uppercase tracking-wider text-navy-800">የትርፍ እና ቀሪ ሂሳብ ማጠቃለያ (Profitability &amp; Ending Balance)</td></tr>
+        ${makeRow('የተጣራ የገንዘብ ፍሰት (Net Cash Flow)', 'netCashFlow', true, '', 'text-navy-900')}
+        ${makeRow('የወሩ መጨረሻ ጥሬ ገንዘብ (Ending Cash Balance)', 'endingCash', true, 'bg-navy-100/70', 'text-navy-900')}
+        ${makeRow('ጠቅላላ ትርፍ (Gross Profit = Revenue - COGS)', 'grossProfit', true, '', 'text-emerald-700')}
+        ${makeRow('የተጣራ ትርፍ (Net Operating Profit)', 'netProfit', true, 'bg-emerald-50/60', 'text-emerald-800')}
+      `;
+    }
+
+    window.appActions = {
+      setAuthMode,
+      handleAuthSubmit,
+      signOutUser,
+      switchTab,
+      onSaleItemSelect,
+      updateSalePreview,
+      saveOpeningCash,
+      handleAddSale,
+      handleAddInventory,
+      onCfTypeChange,
+      handleAddCashFlow,
+      deleteRecord,
+      exportJSON,
+      importJSON,
+      resetAllStorage,
+      exportCSV,
+      renderAll
+    };
+
+    function bootApp() {
+      setDefaultDates();
+      setAuthMode('login');
+      try {
+        const rawSession = sessionStorage.getItem(SESSION_USER_KEY);
+        if (rawSession) {
+          const parsedSession = JSON.parse(rawSession);
+          const users = readUsersRegistry();
+          const matched = users.find((u) => u.userId === parsedSession.userId);
+          if (matched) {
+            state.currentUser = matched;
+            loadPersistedState();
+          }
+        }
+      } catch (err) {
+        console.warn('Session restore note:', err);
+      }
+
+      syncAuthVisibility();
+      updateSalePreview();
+      renderAll();
+      initCloudSync();
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>
